@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>MMU KAAN - by.ATA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --p: #0ea5e9;
+            /* Sky 500 */
+            --s: #f43f5e;
+            /* Rose 500 */
+            --bg: #020617;
+            --t: #10b981;
+            --c: rgba(15, 23, 42, 0.85);
+            --b: rgba(14, 165, 233, 0.25);
+            --neon: 0 0 25px rgba(14, 165, 233, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100vw;
+            height: 100vh;
+            color: white;
+            overflow: hidden;
+            position: fixed;
+        }
+
+        canvas {
+            display: block;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            width: 100% !important;
+            height: 100% !important;
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+        }
+
+        @keyframes flashRed {
+
+            0%,
+            100% {
+                background: #ef4444;
+            }
+
+            50% {
+                background: #450a0a;
+                transform: scale(1.05);
+            }
+        }
+
+        .flash-red {
+            animation: flashRed 0.3s ease 2;
+        }
+
+        @keyframes textGlow {
+
+            0%,
+            100% {
+                text-shadow: 0 0 20px var(--p), 0 0 40px var(--p);
+                filter: brightness(1);
+            }
+
+            50% {
+                text-shadow: 0 0 40px var(--p), 0 0 80px var(--p);
+                filter: brightness(1.4);
+            }
+        }
+
+        #overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            transition: 0.2s;
+        }
+
+        .damage-flash {
+            background: rgba(239, 68, 68, 0.3) !important;
+            box-shadow: inset 0 0 300px rgba(239, 68, 68, 0.7) !important;
+        }
+
+        /* AUTH SCREEN */
+        #auth-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .auth-card {
+            background: var(--c);
+            padding: 3rem;
+            border-radius: 2rem;
+            border: 1px solid var(--b);
+            width: 440px;
+            text-align: center;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .auth-card h2 {
+            margin-top: 4.5rem;
+            font-size: 1.2rem;
+            font-weight: 950;
+            margin-bottom: 3.5rem;
+            letter-spacing: 12px;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+
+        .auth-card h2 span {
+            display: block;
+            color: #FFD700;
+            /* ALTIN SARISI */
+            font-size: 4.2rem;
+            letter-spacing: -3px;
+            text-shadow: 0 0 30px #FFD700, 0 0 60px #FFB900;
+            margin-top: 1rem;
+            animation: goldGlow 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes goldGlow {
+            from {
+                text-shadow: 0 0 20px #FFD700, 0 0 40px #FFD700;
+                filter: brightness(1);
+            }
+
+            to {
+                text-shadow: 0 0 40px #FFD700, 0 0 80px #FFD700;
+                filter: brightness(1.3);
+            }
+        }
+
+        #admin-dashboard {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.99);
+            backdrop-filter: blur(80px);
+            z-index: 10000;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .admin-header {
+            width: 100%;
+            padding: 2rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.4);
+            text-align: center;
+            position: relative;
+        }
+
+        .admin-scroll-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 1rem;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .admin-footer {
+            width: 100%;
+            padding: 1.2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+
+        .pilot-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+            display: grid;
+            grid-template-columns: 80px 1fr 1fr 100px 120px;
+            align-items: center;
+            gap: 1.5rem;
+            transition: 0.3s;
+        }
+
+        .pilot-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #ef4444;
+            transform: translateX(5px);
+        }
+
+        .pc-id {
+            color: #ef4444;
+            font-weight: 950;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+
+        .pc-name {
+            font-weight: 950;
+            color: var(--p);
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 1rem;
+        }
+
+        .pc-pass {
+            font-family: monospace;
+            opacity: 0.5;
+            font-size: 0.8rem;
+        }
+
+        .pc-lvl {
+            font-weight: 950;
+            opacity: 0.8;
+        }
+
+        .pc-bal {
+            color: var(--t);
+            font-weight: 950;
+            font-size: 1.1rem;
+            text-align: right;
+        }
+
+        @media (max-width: 768px) {
+            .pilot-card {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+                padding: 1.2rem;
+            }
+
+            .pc-bal {
+                text-align: left;
+                border-top: 1px solid rgba(255, 255, 255, 0.05);
+                padding-top: 0.8rem;
+            }
+
+            .pc-id::before {
+                content: "PİLOT KODU: ";
+                font-size: 0.6rem;
+                opacity: 0.5;
+            }
+
+            .pc-name::before {
+                content: "PİLOT ADI: ";
+                font-size: 0.6rem;
+                opacity: 0.5;
+                color: white;
+            }
+
+            .pc-pass::before {
+                content: "ŞİFRE: ";
+                font-size: 0.6rem;
+                opacity: 1;
+            }
+
+            .pc-lvl::before {
+                content: "SEVİYE: ";
+                font-size: 0.6rem;
+                opacity: 1;
+            }
+
+            .pc-bal::before {
+                content: "BAKİYE: ";
+                font-size: 0.6rem;
+                opacity: 1;
+                color: white;
+            }
+
+            .admin-header h1 {
+                font-size: 1.8rem !important;
+            }
+
+            .admin-search-box {
+                position: relative !important;
+                top: 0 !important;
+                right: 0 !important;
+                margin-top: 1rem;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .admin-search-box input {
+                width: 100% !important;
+                max-width: 280px;
+            }
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 950;
+            color: var(--p);
+            letter-spacing: 2px;
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--b);
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            color: white;
+            font-size: 0.95rem;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--p);
+            background: rgba(255, 255, 255, 0.05);
+            outline: none;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-top: -0.5rem;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
+            opacity: 0.8;
+            transition: 0.3s;
+        }
+
+        .remember-me input {
+            cursor: pointer;
+            accent-color: var(--p);
+            width: 18px;
+            height: 18px;
+        }
+
+        .auth-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .auth-btn {
+            background: linear-gradient(135deg, #075985, #0369a1);
+            border: 1px solid var(--p);
+            padding: 1.2rem;
+            color: white;
+            font-weight: 950;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .settings-card {
+            background: rgba(15, 23, 42, 0.85);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--b);
+            width: 450px;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(20px);
+        }
+
+        .settings-card input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--b);
+            padding: 1.2rem;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .settings-card input:focus {
+            border-color: var(--p);
+            box-shadow: 0 0 30px rgba(14, 165, 233, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .settings-card {
+                width: 95%;
+                padding: 1.5rem;
+            }
+
+            .settings-card input {
+                padding: 0.8rem;
+                font-size: 0.8rem;
+                margin-bottom: 1rem;
+            }
+        }
+
+        .error-msg,
+        #profileUpdateMsg,
+        .success-msg {
+            font-size: 0.75rem;
+            font-weight: 950;
+            margin-top: 1rem;
+            opacity: 0;
+            transition: 0.3s;
+            line-height: 1.4;
+            min-height: 2.5rem;
+        }
+
+        .error-msg {
+            color: var(--s);
+        }
+
+        .success-msg {
+            color: var(--t);
+        }
+
+        #profileUpdateMsg {
+            color: var(--p);
+        }
+
+        /* HUD */
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 200;
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.7));
+            border-bottom: 1px solid var(--b);
+            padding: 0.6rem 2rem;
+            backdrop-filter: blur(20px);
+        }
+
+        .hud-box {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--b);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            min-width: 140px;
+        }
+
+        .hud-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            flex: 1;
+            margin: 0 3rem;
+        }
+
+        #healthFill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ef4444, #10b981, #38bdf8);
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        .health-bar-container {
+            width: 100%;
+            height: 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+        }
+
+        #exitBtn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid var(--s);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 950;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #exitBtn:hover {
+            background: var(--s);
+            color: white;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+
+        /* MAIN MENU (ENGINE) */
+        #menu {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.98);
+            backdrop-filter: blur(60px);
+            display: flex;
+            z-index: 1000;
+        }
+
+        #sidebar {
+            width: 90px;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border-left: 1px solid var(--b);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            /* Dikeyde merkeze al */
+            gap: 1.5rem;
+            position: absolute;
+            right: 0;
+            top: 0;
+            box-shadow: -10px 0 50px rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            padding: 2rem 0;
+            /* Boşlukları eşitle */
+        }
+
+        .side-item {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            position: relative;
+            color: rgba(255, 255, 255, 0.3);
+            fill: currentColor;
+        }
+
+        .side-item:hover {
+            color: var(--p);
+            background: rgba(56, 189, 248, 0.1);
+            border-color: var(--p);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.2);
+        }
+
+        .side-item.active {
+            color: #020617;
+            background: var(--p);
+            border: none;
+            box-shadow: 0 0 40px var(--p);
+            transform: translateX(-10px);
+        }
+
+        .side-item.logout:hover {
+            color: var(--s);
+            background: rgba(244, 63, 94, 0.1);
+            border-color: var(--s);
+            box-shadow: 0 0 25px rgba(244, 63, 94, 0.2);
+        }
+
+        .side-item svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        #base-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-right: 90px;
+            position: relative;
+        }
+
+        .total-money-display {
+            position: absolute;
+            top: 2.5rem;
+            left: 3rem;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--t);
+            width: 220px;
+            height: 90px;
+            border-radius: 24px;
+            font-weight: 950;
+            color: white;
+            font-size: 1.4rem;
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .total-money-display::before {
+            content: "₺";
+            color: var(--t);
+            font-size: 1.8rem;
+            text-shadow: 0 0 20px var(--t);
+        }
+
+        .pilot-level-display {
+            position: absolute;
+            top: 2.5rem;
+            right: 110px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--p);
+            width: 220px;
+            height: 90px;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 50px rgba(14, 165, 233, 0.2);
+            z-index: 10;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .pilot-lvl-val {
+            font-weight: 950;
+            color: var(--p);
+            font-size: 1.2rem;
+        }
+
+        .pilot-xp-bar {
+            width: 120px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 0.4rem;
+            overflow: hidden;
+        }
+
+        #pilotXpFill {
+            width: 0%;
+            height: 100%;
+            background: var(--p);
+            transition: 0.5s;
+        }
+
+        h1 {
+            font-size: 8rem;
+            font-weight: 950;
+            letter-spacing: -10px;
+            line-height: 0.8;
+            text-align: center;
+            margin-bottom: 2rem;
+            margin-top: 0;
+            user-select: none;
+        }
+
+        h1 span {
+            display: block;
+            color: var(--p);
+            font-size: 9.5rem;
+            animation: textGlow 2s ease-in-out infinite;
+        }
+
+        .btn {
+            background: #0ea5e9;
+            border: none;
+            padding: 1.8rem 8rem;
+            color: white;
+            font-size: 2.2rem;
+            font-weight: 950;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            position: relative;
+            clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+            box-shadow: 0 0 60px rgba(14, 165, 233, 0.3);
+        }
+
+        .mmu-brand-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4rem;
+            text-align: center;
+        }
+
+        .mmu-brand-title {
+            font-size: 6rem;
+            font-weight: 950;
+            letter-spacing: -2px;
+            line-height: 1;
+            color: white;
+        }
+
+        .mmu-brand-title span {
+            display: block;
+            color: var(--p);
+            font-size: 7.5rem;
+            text-shadow: 0 0 50px var(--p);
+            animation: textGlow 2s ease-in-out infinite;
+        }
+
+        .mmu-brand-subtitle {
+            font-size: 1rem;
+            letter-spacing: 12px;
+            font-weight: 950;
+            opacity: 0.4;
+            margin-top: 1rem;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: white;
+            color: #0ea5e9;
+            box-shadow: 0 0 100px white;
+            letter-spacing: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .upgrade-tabs {
+                gap: 0.5rem;
+                transform: scale(0.9);
+            }
+
+            .new-up-panel {
+                flex-direction: column;
+                width: 100%;
+                align-items: center;
+                gap: 0.8rem;
+                overflow-y: auto;
+                max-height: 60vh;
+            }
+
+            .new-up-card {
+                width: 90%;
+                padding: 0.8rem;
+            }
+
+            .mmu-brand-title {
+                font-size: 3rem;
+            }
+
+            .mmu-brand-title span {
+                font-size: 3.8rem;
+            }
+
+            .mmu-brand-subtitle {
+                font-size: 0.5rem;
+                letter-spacing: 6px;
+            }
+
+            .mmu-brand-box {
+                margin-bottom: 2rem;
+                padding: 1rem;
+            }
+
+            .total-money-display {
+                font-size: 0.75rem !important;
+                width: 140px !important;
+                height: 60px !important;
+                top: 1rem !important;
+                left: 1rem !important;
+                border-radius: 12px !important;
+            }
+
+            .pilot-level-display {
+                font-size: 0.75rem !important;
+                width: 140px !important;
+                height: 60px !important;
+                top: 1rem !important;
+                right: 80px !important;
+                border-radius: 12px !important;
+            }
+
+            .btn {
+                padding: 1.2rem 3rem;
+                font-size: 1.2rem;
+            }
+        }
+
+        .tab-btn {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--b);
+            padding: 1rem 3.5rem;
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 950;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.4s;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .tab-btn.active {
+            background: var(--p);
+            color: #020617;
+            border: none;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.4);
+        }
+
+        /* BOX DESIGN */
+        #v-wrap-container {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            height: 160px;
+        }
+
+        #v-wrap,
+        .escort-box {
+            width: 140px;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.65);
+            border: 2px solid var(--b);
+            border-radius: 20px;
+            box-shadow: inset 0 0 30px rgba(56, 189, 248, 0.1), 0 0 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        #v-wrap::before,
+        .escort-box::before {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border: 1px solid var(--p);
+            border-radius: 24px;
+            opacity: 0.2;
+        }
+
+        #hangar-canvas,
+        .escort-canvas {
+            width: 110px;
+            height: 110px;
+            filter: saturate(1.8) contrast(1.1);
+            pointer-events: none;
+        }
+
+        .escort-box.locked {
+            opacity: 0.4;
+            filter: grayscale(1);
+        }
+
+        .lock-icon {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            opacity: 0.8;
+            z-index: 5;
+            text-shadow: 0 0 20px black;
+        }
+
+        .escort-name {
+            position: absolute;
+            bottom: -2rem;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.65rem;
+            font-weight: 950;
+            color: var(--p);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .new-up-panel {
+            display: flex;
+            gap: 1.2rem;
+            width: 950px;
+            justify-content: center;
+        }
+
+        .new-up-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--b);
+            border-radius: 20px;
+            padding: 1.2rem;
+            flex: 1;
+            text-align: center;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            position: relative;
+        }
+
+        .new-up-card:hover {
+            border-color: var(--p);
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .new-up-label {
+            font-weight: 950;
+            font-size: 0.8rem;
+            color: var(--p);
+            letter-spacing: 2px;
+        }
+
+        .new-up-stats {
+            font-size: 1.2rem;
+            font-weight: 950;
+        }
+
+        .new-up-lvl {
+            position: absolute;
+            top: 0.6rem;
+            right: 1rem;
+            font-size: 0.6rem;
+            opacity: 0.3;
+            font-weight: 950;
+        }
+
+        .escort-box.active {
+            border-color: #facc15 !important;
+            background: rgba(250, 204, 21, 0.1) !important;
+            box-shadow: 0 0 30px rgba(250, 204, 21, 0.25);
+        }
+
+        .escort-lvl-tag {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--p);
+            color: #020617;
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 950;
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+
+        .escort-equipped-tag {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            background: #facc15;
+            color: #020617;
+            font-size: 0.55rem;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 950;
+            z-index: 10;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.4);
+        }
+
+        .mmu-brand-box {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(14, 165, 233, 0.05));
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 16px;
+            padding: 2rem 4rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 0 40px rgba(14, 165, 233, 0.1);
+            animation: brandGlow 4s infinite alternate;
+        }
+
+        .mmu-brand-title {
+            font-size: 3rem;
+            font-weight: 950;
+            letter-spacing: 8px;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        .mmu-brand-title span {
+            color: var(--p);
+            text-shadow: 0 0 20px var(--p);
+        }
+
+        .mmu-brand-subtitle {
+            font-size: 0.9rem;
+            letter-spacing: 12px;
+            opacity: 0.6;
+            margin-top: 0.5rem;
+            font-weight: 950;
+            color: var(--t);
+        }
+
+        @keyframes brandGlow {
+            from {
+                box-shadow: 0 0 30px rgba(14, 165, 233, 0.05);
+                border-color: rgba(14, 165, 233, 0.2);
+            }
+
+            to {
+                box-shadow: 0 0 50px rgba(14, 165, 233, 0.15);
+                border-color: rgba(14, 165, 233, 0.5);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mmu-brand-box {
+                padding: 1.5rem 2rem;
+                margin-bottom: 2rem;
+                border-radius: 12px;
+            }
+
+            .mmu-brand-title {
+                font-size: 1.8rem;
+                letter-spacing: 4px;
+            }
+
+            .mmu-brand-subtitle {
+                font-size: 0.7rem;
+                letter-spacing: 6px;
+            }
+        }
+
+        .next-add-val {
+            font-size: 0.65rem;
+            color: var(--t);
+            font-weight: 950;
+            margin-top: -0.4rem;
+        }
+
+        .new-up-cost {
+            font-size: 0.7rem;
+            opacity: 0.4;
+            font-weight: 950;
+            letter-spacing: 1px;
+            color: white;
+        }
+
+        .up-action-btn {
+            background: var(--p);
+            color: #020617;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 10px;
+            font-weight: 950;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .up-action-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .balance-chip {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem 1.5rem;
+            border-radius: 99px;
+            font-weight: 950;
+            color: var(--t);
+            font-size: 1.2rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        /* MOBILE RESPONSIVE OVERHAUL (PC LAYOUT ON MOBILE) */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.6rem !important;
+                letter-spacing: 1px !important;
+                line-height: 1 !important;
+                margin-bottom: 0.2rem !important;
+                margin-top: 0.5rem !important;
+            }
+
+            h1 span {
+                font-size: 1.6rem !important;
+            }
+
+            #base-content h2 {
+                font-size: 1.4rem !important;
+                letter-spacing: -1px !important;
+            }
+
+            #base-content p {
+                font-size: 0.5rem !important;
+                letter-spacing: 1px !important;
+                margin-top: -0.1rem !important;
+                margin-bottom: 0.5rem !important;
+            }
+
+            #base-content {
+                padding-right: 0;
+                padding-left: 0;
+                width: 100%;
+                height: 100%;
+                justify-content: center;
+                align-items: center;
+                padding-top: 2rem;
+                padding-bottom: 2rem;
+                text-align: center;
+                position: relative;
+                padding-right: 65px;
+                /* Sidebar payı */
+            }
+
+            #sidebar {
+                width: 65px;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                top: 0;
+                right: 0;
+                border-left: 1px solid var(--b);
+                left: auto;
+                padding: 1rem 0;
+                z-index: 1001;
+            }
+
+            .total-money-display {
+                top: 0.5rem;
+                left: 0.5rem;
+                padding: 0.3rem 0.6rem;
+                font-size: 0.55rem;
+                gap: 3px;
+            }
+
+            .pilot-level-display {
+                top: 0.5rem;
+                right: 75px;
+                padding: 0.3rem 0.6rem;
+            }
+
+            /* MMU KAAN Home Preview Fix & Center */
+            #home-mmu-preview {
+                width: 140px !important;
+                height: 140px !important;
+                margin: -1rem auto !important;
+            }
+
+            .mmu-brand-box {
+                margin: 1rem auto !important;
+                width: 90%;
+            }
+
+            #startBtn {
+                padding: 0.8rem 1.5rem;
+                font-size: 0.8rem;
+                margin: 1rem auto !important;
+                display: block;
+                width: fit-content;
+            }
+
+            .upgrade-tabs {
+                width: 98%;
+                gap: 3px;
+                margin-top: 0.5rem;
+                margin-bottom: 0.4rem;
+            }
+
+            .tab-btn {
+                padding: 0.4rem 0.5rem;
+                font-size: 0.38rem;
+                flex: 1;
+                min-width: 0;
+            }
+
+            /* 3 Cards Text Overlap Fix */
+            .new-up-panel {
+                width: calc(100% - 3px);
+                flex-direction: row !important;
+                display: flex;
+                justify-content: center !important;
+                gap: 3px;
+                padding: 0;
+                margin-top: 1.4rem;
+            }
+
+            .new-up-card {
+                min-width: 0;
+                flex: 1;
+                padding: 0.25rem;
+                border-radius: 10px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: space-between;
+                min-height: 145px;
+            }
+
+            .new-up-label {
+                font-size: 0.36rem !important;
+                letter-spacing: 0 !important;
+            }
+
+            .new-up-stats {
+                font-size: 0.7rem !important;
+                margin-top: 2px;
+            }
+
+            #v-wrap-container {
+                width: 100%;
+                justify-content: center;
+                padding: 0;
+                gap: 6px;
+                margin-bottom: 0.4rem;
+                margin-top: 0.3rem;
+            }
+
+            #v-wrap,
+            .escort-box {
+                width: 70px;
+                height: 70px;
+                flex-shrink: 0;
+            }
+
+            #hangar-canvas,
+            .escort-canvas {
+                width: 55px;
+                height: 55px;
+            }
+
+            #hud {
+                padding: 0.3rem 0.6rem;
+                flex-direction: row;
+                height: 45px;
+            }
+
+            #startBtn {
+                padding: 0.8rem 1.5rem;
+                font-size: 0.8rem;
+                margin-top: 0.5rem !important;
+                margin-bottom: 0.5rem !important;
+            }
+
+            div[style*="background: rgba(14, 165, 233, 0.15)"] {
+                padding: 0.3rem 0.6rem !important;
+                font-size: 0.6rem !important;
+                margin-bottom: 0.5rem !important;
+            }
+        }
+
+        #quit-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(40px);
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quit-modal {
+            background: rgba(15, 23, 42, 0.95);
+            padding: 3.5rem;
+            border-radius: 32px;
+            border: 2px solid var(--s);
+            text-align: center;
+            width: 480px;
+            box-shadow: 0 0 100px rgba(244, 63, 94, 0.2), inset 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .quit-modal h3 {
+            font-size: 2.2rem;
+            font-weight: 950;
+            color: var(--s);
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+        }
+
+        .quit-modal p {
+            font-size: 0.9rem;
+            opacity: 0.6;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        #gameOver {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.98);
+            backdrop-filter: blur(60px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="overlay"></div>
+
+    <div id="auth-screen">
+        <div class="auth-card">
+            <h2 onclick="toggleAdminLogin()" style="cursor: default;">MMU<span>KAAN</span></h2>
+            <div id="login-view">
+                <div class="input-group"><label>PİLOT KODU</label><input type="text" id="loginUsername"
+                        placeholder="Pilot ID"></div>
+                <div class="input-group"><label>SİSTEM ŞİFRESİ</label><input type="password" id="loginPassword"
+                        placeholder="Passphrase"></div>
+                <label class="remember-me"><input type="checkbox" id="rememberMe"> BENİ HATIRLA</label>
+                <div class="auth-btns">
+                    <button class="auth-btn" id="loginBtn">SİSTEME BAĞLAN</button>
+                    <button class="auth-btn" style="background: rgba(255,255,255,0.05); opacity: 0.8;"
+                        id="toRegister">YENİ PİLOT KAYDI OLUŞTUR</button>
+                </div>
+            </div>
+            <div id="register-view" style="display: none;">
+                <div class="input-group"><label>ARZU EDİLEN PİLOT KODU</label><input type="text" id="regUsername"
+                        placeholder="Pilot ID"></div>
+                <div class="input-group"><label>SİFRE BELİRLEYİN</label><input type="password" id="regPassword"
+                        placeholder="Passphrase"></div>
+                <div class="input-group"><label>ŞİFREYİ TEKRARLAYIN</label><input type="password"
+                        id="regConfirmPassword" placeholder="Confirm Passphrase"></div>
+                <div class="auth-btns">
+                    <button class="auth-btn" id="regSubmitBtn">KAYDI TAMAMLA</button>
+                    <button class="auth-btn" style="background: rgba(255,255,255,0.05); opacity: 0.8;"
+                        id="toLogin">GİRİŞE DÖN</button>
+                </div>
+            </div>
+            <div id="admin-view" style="display: none; padding-top: 1rem;">
+                <h4 style="color:#ef4444; font-weight: 950; letter-spacing: 4px; margin-bottom: 2rem;">ADMIN ACCESS</h4>
+                <div class="input-group"><label>ROOT ID</label><input type="text" id="admU" placeholder="User"></div>
+                <div class="input-group"><label>ROOT PASS</label><input type="password" id="admP"
+                        placeholder="Password"></div>
+                <div class="auth-btns">
+                    <button class="auth-btn" style="background:#ef4444; border-color:#ef4444;"
+                        onclick="processAdmin()">GİRİŞİ ONAYLA</button>
+                    <button class="auth-btn" style="background:rgba(255,255,255,0.05); opacity:0.8;"
+                        onclick="toggleAdminLogin(false)">VAZGEÇ</button>
+                </div>
+            </div>
+            <div id="errorMsg" class="error-msg"></div>
+            <div id="successMsg" class="success-msg"></div>
+        </div>
+    </div>
+
+    <div id="admin-dashboard" style="display: none;">
+        <!-- Sabit Üst Bölüm -->
+        <div class="admin-header">
+            <div class="admin-search-box">
+                <input type="text" id="adminSearch" placeholder="PİLOT ARA (AD VEYA ID)" oninput="filterAdminUsers()">
+            </div>
+            <h1 style="color: #ef4444;">OPERATOR <span>DASHBOARD</span></h1>
+            <p style="opacity: 0.4; letter-spacing: 8px; font-weight: 950; font-size: 0.7rem;">SYSTEM ROOT ACCESS</p>
+        </div>
+
+        <!-- Kaydırılabilir Orta Bölüm -->
+        <div class="admin-scroll-content" id="adminUsersCards">
+            <!-- Pilot Kartları Buraya Dinamik Gelecek -->
+        </div>
+
+        <!-- Sabit Alt Bölüm -->
+        <div class="admin-footer">
+            <button class="btn"
+                style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #ef4444; padding: 0.7rem 2.5rem; font-size: 0.75rem; letter-spacing: 4px;"
+                onclick="location.reload()">PANELDEN ÇIK</button>
+        </div>
+    </div>
+
+    <style>
+        @media (max-width: 768px) {
+            .admin-search-box {
+                position: relative !important;
+                top: 0 !important;
+                right: 0 !important;
+                margin-bottom: 2rem;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .admin-search-box input {
+                width: 100% !important;
+                max-width: 300px;
+            }
+        }
+    </style>
+
+    <div id="grant-modal"
+        style="display: none; position: absolute; inset: 0; background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(40px); z-index: 11000; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="quit-modal" style="border-color: var(--t); width: 100%; max-width: 440px;">
+            <h3 style="color: var(--t); font-size: 1.8rem; margin-bottom: 1rem;">FON TRANSFERİ</h3>
+            <p style="font-size: 0.8rem; margin-bottom: 2rem;">Pilot <span id="grantTargetName"
+                    style="color:white; font-weight:bold;"></span> hesabına fon aktarılacaktır.</p>
+            <div class="input-group">
+                <label style="color: var(--t);">MİKTAR BELİRLEYİN (₺)</label>
+                <input type="number" id="grantAmount" placeholder="Örn: 5000"
+                    style="border-color: var(--t); margin-bottom: 2rem; background: rgba(0,0,0,0.5);">
+            </div>
+            <div class="modal-btns" style="display: flex; gap: 1rem;">
+                <button class="modal-btn" onclick="executeGrant()"
+                    style="background: var(--t); color: black; flex:1; padding: 1rem; border-radius:12px; font-weight:950; border:none; cursor:pointer;">TRANSFER
+                    ET</button>
+                <button class="modal-btn" onclick="closeGrantModal()"
+                    style="background: rgba(255,255,255,0.05); color: white; flex:1; padding: 1rem; border-radius:12px; font-weight:950; border:1px solid rgba(255,255,255,0.1); cursor:pointer;">İPTAL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="system-toast"
+        style="display: none; position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%); background: var(--t); color: #020617; padding: 1rem 3rem; border-radius: 99px; font-weight: 950; z-index: 30000; box-shadow: 0 15px 50px rgba(0,0,0,0.8); letter-spacing: 2px; white-space: nowrap; font-size: 0.8rem; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.1); animation: toastIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);">
+        BAŞARILI</div>
+
+    <style>
+        @keyframes toastIn {
+            from {
+                transform: translate(-50%, -100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes rainbowFlow {
+            0% {
+                filter: drop-shadow(0 0 10px rgba(225, 48, 108, 0.4)) hue-rotate(0deg);
+            }
+
+            100% {
+                filter: drop-shadow(0 0 10px rgba(225, 48, 108, 0.4)) hue-rotate(360deg);
+            }
+        }
+    </style>
+
+    <div id="hud" style="display: none;">
+        <!-- L = MEVCUT LEVEL (TOPLANAN/GEREKSİNİM) -->
+        <span class="h-nano" style="flex: 1.5; white-space: nowrap;">
+            L:<span id="gameLevelVal">1</span> (<span id="sessionScoreVal">0/50</span>)
+        </span>
+
+        <!-- ORTA: CAN BARI VE % -->
+        <div class="h-nano" style="flex: 1.2; display: flex; align-items: center; justify-content: center; gap: 3px;">
+            <div class="health-bar-container" style="width: 50px; height: 6px; margin: 0;">
+                <div id="healthFill"></div>
+            </div>
+            <span id="healthVal" style="font-size: 0.55rem;">100%</span>
+        </div>
+
+        <!-- SAĞ: PARA VE ÇIKIŞ -->
+        <div class="h-nano" style="flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+            <span id="sessionRewardVal" style="color:var(--t)">0₺</span>
+            <button id="exitBtn" onclick="toggleQuitModal()"
+                style="padding: 2px 5px; font-size: 0.5rem; min-width: 25px; height: 18px;">X</button>
+        </div>
+    </div>
+
+    <div id="quit-overlay">
+        <div class="quit-modal">
+            <h3>OPERASYONDAN AYRIL</h3>
+            <p>Görevi yarıda bırakmak istediğine emin misin? <br> Elde edilen tüm veriler (Para/XP) imha edilecektir.
+            </p>
+            <div class="modal-btns" style="display: flex; gap: 1.5rem;">
+                <button class="modal-btn" onclick="confirmQuit()"
+                    style="background: var(--s); color: white; flex:1; padding:1.2rem; border-radius:16px; border:none; font-weight:950; font-size:0.9rem; letter-spacing:2px; text-transform:uppercase; cursor:pointer; box-shadow: 0 10px 30px rgba(244, 63, 94, 0.3);">AYRIL</button>
+                <button class="modal-btn" onclick="toggleQuitModal()"
+                    style="background: rgba(255,255,255,0.05); color: white; flex:1; padding:1.2rem; border-radius:16px; border:1px solid rgba(255,255,255,0.1); font-weight:950; font-size:0.9rem; letter-spacing:2px; text-transform:uppercase; cursor:pointer;">İPTAL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="logout-overlay"
+        style="display: none; position: absolute; inset: 0; background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(40px); z-index: 6000; align-items: center; justify-content: center;">
+        <div class="quit-modal" style="border-color: var(--p);">
+            <h3 style="color: var(--p);">SİSTEMDEN ÇIKIŞ</h3>
+            <p>Pilot oturumu ve bulut bağlantısı sonlandırılacaktır. <br> Emin misiniz?</p>
+            <div class="modal-btns" style="display: flex; gap: 1.5rem;">
+                <button class="modal-btn" onclick="confirmLogout()"
+                    style="background: var(--p); color: white; flex:1; padding:1.2rem; border-radius:16px; border:none; font-weight:950; font-size:0.9rem; letter-spacing:2px; text-transform:uppercase; cursor:pointer; box-shadow: 0 10px 30px rgba(14, 165, 233, 0.3);">ÇIKIŞ
+                    YAP</button>
+                <button class="modal-btn" onclick="toggleLogoutModal()"
+                    style="background: rgba(255,255,255,0.05); color: white; flex:1; padding:1.2rem; border-radius:16px; border:1px solid rgba(255,255,255,0.1); font-weight:950; font-size:0.9rem; letter-spacing:2px; text-transform:uppercase; cursor:pointer;">İPTAL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="menu" style="display: none;">
+        <div id="sidebar">
+            <div id="pilot-name-display"
+                style="font-size: 0.5rem; font-weight: 950; color: var(--p); transform: rotate(-90deg); margin-bottom: 2rem; white-space: nowrap; opacity: 0.6; letter-spacing: 2px;">
+                PILOT</div>
+            <div class="side-item active" data-label="Harekât Planı" onclick="showBaseTab('home')"><svg
+                    viewBox="0 0 24 24">
+                    <path
+                        d="M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C11.79,2 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5Z M12,4.15L5,8.09V15.91L12,19.85L19,15.91V8.09L12,4.15Z M12,12.5A2.5,2.5 0 0,1 9.5,10A2.5,2.5 0 0,1 12,7.5A2.5,2.5 0 0,1 14.5,10A2.5,2.5 0 0,1 12,12.5Z" />
+                </svg></div>
+            <div class="side-item" data-label="Sistem Güncelleme" onclick="showBaseTab('upgrade')"><svg
+                    viewBox="0 0 24 24">
+                    <path
+                        d="M13,2.05L13,10H21V13H13V21.95L10,21.95V13H2V10H10V2.05H13M14,3.5L14,5H19V3.5H14M14,6V7.5H18V6H14M14,8.5V10H17V8.5H14M10,14V15.5H5V14H10M10,16.5V18H6V16.5H10M10,19V20.5H7V19H10Z" />
+                </svg></div>
+            <div class="side-item" data-label="Pilot Profili" onclick="showBaseTab('settings')"><svg
+                    viewBox="0 0 24 24">
+                    <path
+                        d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M7.07,18.28C7.5,17.38 10.12,16.5 12,16.5C13.88,16.5 16.5,17.38 16.93,18.28C15.57,19.36 13.86,20 12,20C10.14,20 8.43,19.36 7.07,18.28M18.36,16.83C16.93,15.09 13.46,14.5 12,14.5C10.54,14.5 7.07,15.09 5.64,16.83C4.62,15.5 4,13.82 4,12C4,7.58 7.58,4 12,4C16.42,4 20,7.58 20,12C20,13.82 19.38,15.5 18.36,16.83M12,6A3.5,3.5 0 0,0 8.5,9.5A3.5,3.5 0 0,0 12,13A3.5,3.5 0 0,0 15.5,9.5A3.5,3.5 0 0,0 12,6M12,11A1.5,1.5 0 0,1 10.5,9.5A1.5,1.5 0 0,1 12,8A1.5,1.5 0 0,1 13.5,9.5A1.5,1.5 0 0,1 12,11Z" />
+                </svg></div>
+            <div class="side-item" data-label="Hakkında" onclick="showBaseTab('about')"><svg viewBox="0 0 24 24">
+                    <path
+                        d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" />
+                </svg></div>
+            <div class="side-item logout" data-label="Güvenli Çıkış" onclick="logoutPilot()"
+                style="border: 1px solid rgba(244, 63, 94, 0.2);"><svg viewBox="0 0 24 24">
+                    <path fill="var(--s)"
+                        d="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z" />
+                </svg></div>
+        </div>
+        <div id="base-content">
+            <div class="total-money-display" id="total-money-home">FON: 0 ₺</div>
+            <div class="pilot-level-display" id="pilot-level-home">
+                <div class="pilot-lvl-val">SV: 1</div>
+                <div class="pilot-xp-bar">
+                    <div id="pilotXpFill"></div>
+                </div>
+            </div>
+            <h1>MMU<span>KAAN</span></h1>
+            <p style="letter-spacing: 15px; font-weight: 950; opacity: 0.3; margin-top: -1rem; margin-bottom: 3rem;">GÖK
+                VATAN</p>
+            <button class="btn" id="startBtn" onclick="startGame()">GÖREVE BAŞLA</button>
+        </div>
+    </div>
+
+    <div id="gameOver" style="display: none;">
+        <h1 style="color: var(--s);">MISSION FAILED</h1>
+        <div class="val" id="finalScore" style="font-size: 5rem; margin-bottom: 3rem;">0 ₺</div>
+        <button class="btn" onclick="returnToMenu()">RE-TRY</button>
+    </div>
+
+    <div id="levelWin"
+        style="display: none; position: absolute; inset: 0; background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(40px); z-index: 3000; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem;">
+        <h1 style="color: var(--t); font-size: 4rem; margin-bottom: 1rem;">TEBRİKLER PİLOT!</h1>
+        <p style="font-size: 1.5rem; letter-spacing: 5px; opacity: 0.8; margin-bottom: 2rem;">DÜŞMANLARI ALT ETTİN</p>
+        <div class="hud-box" style="margin-bottom: 3rem; min-width: 300px; padding: 2rem;">
+            <div class="label">KAZANILAN FON</div>
+            <div class="val" id="levelRewardVal" style="font-size: 3rem; color: var(--t);">0 ₺</div>
+        </div>
+        <div style="display: flex; gap: 2rem;">
+            <button class="btn" style="padding: 1.2rem 4rem; font-size: 1.2rem; background: var(--t);"
+                onclick="nextLevel()">SONRAKİ SEVİYE</button>
+            <button class="btn" style="padding: 1.2rem 4rem; font-size: 1.2rem;" onclick="returnToMenu()">TAMAM</button>
+        </div>
+    </div>
+
+    <canvas id="game"></canvas>
+
+    <script>
+        const BIN_ID = '69cbf821aaba882197b00c91';
+        let SECRET_KEY = localStorage.getItem('KAAN_MASTER_KEY') || '$2b$10$YourMasterKeyGoesHere';
+        const canvas = document.getElementById('game'); const ctx = canvas.getContext('2d');
+        const hud = document.getElementById('hud'); const menu = document.getElementById('menu');
+        const authScreen = document.getElementById('auth-screen');
+        const quitOverlay = document.getElementById('quit-overlay');
+        const errorMsg = document.getElementById('errorMsg'); const successMsg = document.getElementById('successMsg');
+        const pilotLabel = document.getElementById('pilot-name-display');
+
+        let width = window.innerWidth, height = window.innerHeight, score = 0, health = 100, gameActive = false, isPaused = false, shake = 0, currentUser = null, maxHealth = 100, sessionXp = 0, globalLevel = 1;
+        const isMob = () => window.innerWidth < 768;
+        function resize() { width = window.innerWidth; height = window.innerHeight; canvas.width = width; canvas.height = height; }
+        window.addEventListener('resize', resize); resize();
+
+        function promptKey() { const k = prompt("Key:", SECRET_KEY); if (k) { SECRET_KEY = k; localStorage.setItem('KAAN_MASTER_KEY', k); location.reload(); } }
+        function getLocalUsers() { return JSON.parse(localStorage.getItem('KAAN_LOCAL_USERS') || '[]'); }
+        function saveLocalUsers(users) { localStorage.setItem('KAAN_LOCAL_USERS', JSON.stringify(users)); }
+
+        async function fetchBin() {
+            try {
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+                    headers: { 'X-Master-Key': SECRET_KEY, 'X-Bin-Meta': 'false' }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const cloudU = data.users || [];
+                    return normalizeUsers(cloudU);
+                } else {
+                    console.warn("Cloud Error: Falling back to local data.");
+                    return normalizeUsers(getLocalUsers());
+                }
+            } catch (e) {
+                console.error("Critical Cloud Failure:", e);
+                return normalizeUsers(getLocalUsers());
+            }
+        }
+        function normalizeUsers(users) {
+            let m = false;
+            if (!Array.isArray(users)) users = [];
+
+            // SYSTEM ACCOUNTS (ATA, Ata, Rüzgar)
+            const systemPlayers = [
+                { name: "ATA", id: " 000", pass: "1881+", level: 1881, bal: 9999999, max: true },
+                { name: "Ata", id: " 001", pass: "1881+", level: 1, bal: 1000, max: false },
+                { name: "Rüzgar", id: " 002", pass: "1881+", level: 1, bal: 1000, max: false }
+            ];
+
+            systemPlayers.forEach(p => {
+                let u = users.find(usr => usr.username === p.name);
+                if (!u) {
+                    u = {
+                        username: p.name, password: p.pass, pilotNo: p.id, highscore: 0, balance: p.bal,
+                        upgrades: p.max ? { power: 99, speed: 99, health: 99 } : { power: 0, speed: 0, health: 0 },
+                        escorts: p.max ? { tb2: true, kizilelma: true } : { tb2: false, kizilelma: false },
+                        pilotExp: 0, pilotLevel: p.level, equipped: { tb2: false, kizilelma: false }, savedGameLevel: p.max ? 150 : 1,
+                        escortLevels: { tb2: 1, kizilelma: 1 }
+                    };
+                    users.unshift(u); m = true;
+                } else {
+                    // Şifre ve ID'yi her zaman tazele ki giriş sorunu olmasın
+                    if (u.password !== p.pass || u.pilotNo !== p.id) {
+                        u.password = p.pass;
+                        u.pilotNo = p.id;
+                        m = true;
+                    }
+                }
+            });
+
+            users.forEach(u => {
+                if (!u.username) u.username = "UNKNOWN_PILOT";
+                if (!u.pilotNo) u.pilotNo = " ???";
+                if (!u.upgrades) u.upgrades = { power: 0, speed: 0, health: 0 };
+                if (u.balance === undefined) u.balance = 50;
+                if (!u.escorts) u.escorts = { tb2: false, kizilelma: false };
+                if (u.pilotExp === undefined) u.pilotExp = 0;
+                if (u.pilotLevel === undefined) u.pilotLevel = 1;
+                if (!u.equipped) u.equipped = { tb2: false, kizilelma: false };
+                if (!u.escortLevels) u.escortLevels = { tb2: 1, kizilelma: 1 };
+                if (u.savedGameLevel === undefined) u.savedGameLevel = 1;
+            });
+
+            if (m) { updateBin(users); }
+            saveLocalUsers(users);
+            return users;
+        }
+        async function updateBin(u) { saveLocalUsers(u); try { await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': SECRET_KEY }, body: JSON.stringify({ users: u }) }); } catch (e) { console.error("Sync Error:", e); } }
+        async function cloudSync() { if (!currentUser) return; const users = normalizeUsers(getLocalUsers()); const idx = users.findIndex(u => u.username === currentUser.username); if (idx !== -1) { users[idx] = currentUser; await updateBin(users); } }
+
+        window.addEventListener('load', () => { const saved = localStorage.getItem('KAAN_REMEMBER_ME_CREDENTIALS'); if (saved) { const creds = JSON.parse(saved); document.getElementById('loginUsername').value = creds.u; document.getElementById('loginPassword').value = creds.p; document.getElementById('rememberMe').checked = true; setTimeout(() => document.getElementById('loginBtn').click(), 500); } });
+
+        function showToast(msg, color = "var(--t)") {
+            const toast = document.getElementById('system-toast');
+            toast.innerText = msg;
+            toast.style.background = color;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        function toggleAdminLogin(show = true) {
+            document.getElementById('login-view').style.display = show ? 'none' : 'block';
+            document.getElementById('register-view').style.display = 'none';
+            document.getElementById('admin-view').style.display = show ? 'block' : 'none';
+        }
+
+        async function processAdmin() {
+            const u = document.getElementById('admU').value;
+            const p = document.getElementById('admP').value;
+            if (u === "ATA" && p === "1881+") {
+                const users = await fetchBin();
+                renderAdminPanel(users);
+            } else {
+                showUIError("ACCESS DENIED: ROOT AUTHORIZATION FAILED");
+            }
+        }
+
+        let lastAdminUsersCache = [];
+        function renderAdminPanel(users) {
+            lastAdminUsersCache = users;
+            authScreen.style.display = 'none';
+            document.getElementById('admin-dashboard').style.display = 'flex';
+            filterAdminUsers();
+        }
+
+        function filterAdminUsers() {
+            const term = document.getElementById('adminSearch').value.toLowerCase().trim();
+            const container = document.getElementById('adminUsersCards');
+            if (!container || !lastAdminUsersCache) return;
+
+            // Sıralama mantığını güçlendir: ATA en üstte olsun, diğerleri numeric olarak ID sırasıyla gelsin
+            const filtered = lastAdminUsersCache
+                .filter(u => {
+                    const id = (u.pilotNo || "").toLowerCase();
+                    const name = (u.username || "").toLowerCase();
+                    return id.includes(term) || name.includes(term);
+                })
+                .sort((a, b) => {
+                    if (a.username === "ATA") return -1;
+                    if (b.username === "ATA") return 1;
+                    const noA = parseInt((a.pilotNo || "").trim()) || 999;
+                    const noB = parseInt((b.pilotNo || "").trim()) || 999;
+                    return noA - noB;
+                });
+
+            container.innerHTML = filtered.map(u => `
+                <div class="pilot-card">
+                    <div class="pc-id">${u.pilotNo}</div>
+                    <div class="pc-name" onclick="openGrantModal('${u.username}', '${u.pilotNo}')">${u.username}</div>
+                    <div class="pc-pass">${u.password}</div>
+                    <div class="pc-lvl">SV ${u.pilotLevel}</div>
+                    <div class="pc-bal">${(u.balance || 0).toLocaleString()} ₺</div>
+                </div>
+            `).join('');
+        }
+
+        let currentGrantTarget = null;
+        function openGrantModal(u, pno) {
+            currentGrantTarget = pno;
+            document.getElementById('grantTargetName').innerText = u + " [" + pno.trim() + "]";
+            document.getElementById('grantAmount').value = "";
+            document.getElementById('grant-modal').style.display = 'flex';
+        }
+        function closeGrantModal() { document.getElementById('grant-modal').style.display = 'none'; }
+        async function executeGrant() {
+            const amt = parseInt(document.getElementById('grantAmount').value);
+            if (!amt || amt <= 0) return showToast("GEÇERSİZ MİKTAR!", "var(--s)");
+
+            // Hızlandırma: Hemen yerelde güncelle
+            const users = getLocalUsers();
+            const idx = users.findIndex(u => u.pilotNo === currentGrantTarget);
+            if (idx !== -1) {
+                users[idx].balance += amt;
+                saveLocalUsers(users);
+                renderAdminPanel(users); // Tabloyu anında güncelle
+                showToast(`+${amt.toLocaleString()} ₺ AKTARILDI: [SUCCESS]`);
+                closeGrantModal();
+            }
+
+            // Arkaplanda bulut senkronizasyonu
+            await updateBin(users);
+        }
+
+        document.getElementById('toRegister').onclick = () => { document.getElementById('login-view').style.display = 'none'; document.getElementById('register-view').style.display = 'block'; };
+        document.getElementById('toLogin').onclick = () => { document.getElementById('register-view').style.display = 'none'; document.getElementById('login-view').style.display = 'block'; };
+
+        document.getElementById('loginBtn').onclick = async () => {
+            const u = document.getElementById('loginUsername').value, p = document.getElementById('loginPassword').value, rem = document.getElementById('rememberMe').checked;
+            if (!u || !p) return showUIError("Eksik bilgi!");
+
+            // Hızlandırma: Önce yerel verileri kontrol et (Instant Login)
+            const localUsers = getLocalUsers();
+            const localFound = localUsers.find(usr => (usr.username === u || (usr.username + usr.pilotNo.trim()) === u) && usr.password === p);
+            if (localFound) { currentUser = localFound; authSuccess(); showToast("ERİŞİM ONAYLANDI: HOŞ GELDİNİZ PİLOT"); }
+
+            // Arkaplanda bulut ile eşitle (En güncel veri için)
+            const users = await fetchBin();
+            const found = users.find(usr => (usr.username === u || (usr.username + usr.pilotNo.trim()) === u) && usr.password === p);
+            if (found) {
+                currentUser = found;
+                if (!localFound) { authSuccess(); showToast("ERİŞİM ONAYLANDI: BULUT VERİSİ YÜKLENDİ"); }
+                localStorage.setItem('KAAN_REMEMBER_ME_CREDENTIALS', rem ? JSON.stringify({ u: found.username, p: p }) : "");
+            } else if (!localFound) {
+                showUIError("Giriş Başarısız!");
+            }
+        };
+        document.getElementById('regSubmitBtn').onclick = async () => {
+            const u = document.getElementById('regUsername').value, p = document.getElementById('regPassword').value, c = document.getElementById('regConfirmPassword').value;
+            if (!u || !p || !c) return showUIError("Boş alan bırakmayın.");
+            if (p !== c) return showUIError("Şifreler uyuşmuyor.");
+            showUIError("Kayıt İşleniyor...", true);
+            const users = await fetchBin();
+            if (users.find(usr => usr.username === u)) return showUIError("Pilot Kodu alınmış!");
+            const no = " " + (users.length + 1).toString().padStart(3, '0');
+            users.push({ username: u, password: p, pilotNo: no, highscore: 0, balance: 50, upgrades: { power: 0, speed: 0, health: 0 }, escorts: { tb2: false, kizilelma: false }, pilotExp: 0, pilotLevel: 1, equipped: { tb2: false, kizilelma: false }, escortLevels: { tb2: 1, kizilelma: 1 } });
+            await updateBin(users);
+            showUISuccess("Kayıt Başarılı! 50 ₺ Başlangıç Fonu Verildi.");
+            setTimeout(() => { document.getElementById('toLogin').click(); }, 3000);
+        };
+        function showUIError(m, i = false) { errorMsg.innerHTML = m; errorMsg.style.color = i ? "var(--p)" : "var(--s)"; errorMsg.style.opacity = 1; if (!i) setTimeout(() => errorMsg.style.opacity = 0, 4000); }
+        function showUISuccess(m) { successMsg.innerHTML = m; successMsg.style.opacity = 1; errorMsg.style.opacity = 0; }
+        function authSuccess() {
+            authScreen.style.display = 'none';
+            menu.style.display = 'flex';
+            if (pilotLabel && currentUser) pilotLabel.innerText = `${currentUser.username.toUpperCase()}${currentUser.pilotNo}`;
+            showBaseTab('home');
+        }
+
+        function logoutPilot() {
+            document.getElementById('logout-overlay').style.display = 'flex';
+        }
+        function toggleLogoutModal() {
+            document.getElementById('logout-overlay').style.display = 'none';
+        }
+        function confirmLogout() {
+            localStorage.removeItem('KAAN_REMEMBER_ME_CREDENTIALS');
+            location.reload();
+        }
+
+        function getGameLevelFromScore(s) {
+            // Seviye Skor Limitleri: 50, 75, 105, 140, 180...
+            let lvl = 1;
+            let getLimit = (l) => 50 + (l - 1) * 25 + (l - 1) * (l - 1) * 5; // Hızlanan artış
+            while (s >= getLimit(lvl)) lvl++;
+            return lvl;
+        }
+
+        function getLevelLimit(l) {
+            return 50 + (l - 1) * 25 + (l - 1) * (l - 1) * 5;
+        }
+
+        function getXpNeededForNext() {
+            // Pilot Seviyesi XP gereksinimi (Sabit 100 + lvl*50 diyelim pilot için)
+            return 100 + (currentUser.pilotLevel - 1) * 50;
+        }
+
+        function addXp(amt) {
+            currentUser.pilotExp += amt;
+            let needed = 100 + (currentUser.pilotLevel - 1) * 50;
+            while (currentUser.pilotExp >= needed) {
+                currentUser.pilotExp -= needed;
+                currentUser.pilotLevel++;
+                needed = 100 + (currentUser.pilotLevel - 1) * 50;
+            }
+        }
+
+        function showBaseTab(tab) {
+            document.querySelectorAll('.side-item').forEach(i => i.classList.remove('active'));
+            const idx = tab === 'home' ? 0 : (tab === 'upgrade' ? 1 : (tab === 'settings' ? 2 : 3));
+            if (document.querySelectorAll('.side-item')[idx]) {
+                document.querySelectorAll('.side-item')[idx].classList.add('active');
+            }
+            const content = document.getElementById('base-content');
+
+            if (tab === 'home') {
+                const xpNeeded = getXpNeededForNext();
+                const xpPercent = (currentUser.pilotExp / xpNeeded) * 100;
+                content.innerHTML = `
+                    <div class="total-money-display" id="total-money-home">FON: ${currentUser.balance} ₺</div>
+                    <div class="pilot-level-display" id="pilot-level-home">
+                        <div class="pilot-lvl-val">PİLOT SV: ${currentUser.pilotLevel}</div>
+                        <div class="pilot-xp-bar"><div id="pilotXpFill" style="width: ${xpPercent}%"></div></div>
+                        <div style="font-size: 0.5rem; opacity: 0.5; margin-top: 5px; font-weight: 900; letter-spacing: 1px;">XP: ${currentUser.pilotExp.toFixed(1)} / ${xpNeeded}</div>
+                    </div>
+                    <div class="mmu-brand-box">
+                        <div class="mmu-brand-title">MMU <span>KAAN</span></div>
+                        <div class="mmu-brand-subtitle">SEVİYE: ${currentUser.savedGameLevel || 1}</div>
+                    </div>
+                    <button class="btn" id="startBtn" onclick="startGame()">GÖREVE BAŞLA</button>`;
+            } else if (tab === 'about') {
+                content.innerHTML = `
+                    <div class="mmu-brand-box" style="margin-bottom: 2rem;">
+                        <h2 style="color:var(--p); font-size: 2.5rem; margin-bottom: 0.5rem;">MMU KAAN</h2>
+                        <p style="opacity: 0.4; letter-spacing: 5px; font-weight: 900; font-size: 0.6rem;">COMBAT ENGINE v2.5</p>
+                    </div>
+                    <div style="width: 100%; max-width: 500px; padding: 2.5rem; background: rgba(255,255,255,0.03); border-radius: 32px; border: 1px solid rgba(255,255,255,0.08); text-align: center; line-height: 1.8; backdrop-filter: blur(20px);">
+                        <div style="margin-bottom: 2.5rem;">
+                            <h3 style="color: var(--t); margin-bottom: 1rem; font-size: 1.2rem; letter-spacing: 2px; font-weight: 950;">ATA / RZGR SOFTWARE</h3>
+                            <p style="font-size: 0.85rem; opacity: 0.8; font-weight: 500;">Bu Oyun ATA / RZGR SOFTWARE Tarafından <br> Hazırlanıp 01.04.2026 Tarihinde Yayınlanmıştır.</p>
+                        </div>
+                        <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem; display: flex; flex-direction: column; align-items: center;">
+                            <h4 style="color: var(--p); margin-bottom: 1.5rem; font-size: 0.9rem; letter-spacing: 4px; font-weight: 950;">'GELİŞTİRİCİ'</h4>
+                            <a href="https://www.instagram.com/r.u.z.g.a.r_34/#" target="_blank" style="text-decoration: none; transition: 0.3s; display: block;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'">
+                                <svg viewBox="0 0 24 24" style="width: 60px; height: 60px; animation: rainbowFlow 5s linear infinite;">
+                                    <defs>
+                                        <radialGradient id="instaGradient" cx="20%" cy="100%" r="150%">
+                                            <stop offset="0%" style="stop-color:#fdf497" />
+                                            <stop offset="5%" style="stop-color:#fdf497" />
+                                            <stop offset="45%" style="stop-color:#fd5949" />
+                                            <stop offset="60%" style="stop-color:#d6249f" />
+                                            <stop offset="90%" style="stop-color:#285AEB" />
+                                        </radialGradient>
+                                    </defs>
+                                    <path fill="url(#instaGradient)" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                                </svg>
+                            </a>
+                        </div>
+                        <div style="margin-top: 2.5rem; font-size: 0.6rem; opacity: 0.3; text-align: center; letter-spacing: 4px; font-weight: 950;">TÜM HAKLARI SAKLIDIR © 2026</div>
+                    </div>`;
+            } else if (tab === 'upgrade') {
+                content.innerHTML = `
+                    <div class="balance-chip" id="user-balance">FON: ${currentUser.balance} ₺</div>
+                    <div class="upgrade-tabs">
+                        <button class="tab-btn active" onclick="switchUpgradeTab('kaan', this)">KAAN MMU</button>
+                        <button class="tab-btn" onclick="switchUpgradeTab('escort', this)">ESKORT UÇAKLAR</button>
+                    </div>
+                    <div id="v-wrap-container"></div>
+                    <div id="new-upgrade-panel" class="new-up-panel"></div>`;
+                switchUpgradeTab('kaan');
+            } else if (tab === 'settings') {
+                content.innerHTML = `
+                    <h2 style="font-size: 3rem; margin-bottom: 0.5rem; letter-spacing: -2px;">PİLOT <span>PROFİLİ</span></h2>
+                    <p style="opacity: 0.5; letter-spacing: 2px; margin-bottom: 2rem;">ARŞİV SİSTEMLERİ ÇEVRİMİÇİ</p>
+                    <div class="settings-card">
+                        <div style="text-align: left; margin-bottom: 0.5rem; font-size: 0.7rem; color: var(--p); font-weight: 950; letter-spacing: 1px;">KULLANICI ADI</div>
+                        <input type="text" id="updUsername" value="${currentUser.username}">
+                        <div style="text-align: left; margin-bottom: 0.5rem; font-size: 0.7rem; color: var(--p); font-weight: 950; letter-spacing: 1px;">YENİ ŞİFRE</div>
+                        <input type="password" id="updPassword" placeholder="YENİ ŞİFRE">
+                        <div style="text-align: left; margin-bottom: 0.5rem; margin-top: 1rem; font-size: 0.7rem; color: var(--p); font-weight: 950; letter-spacing: 1px;">ŞİFREYİ ONAYLA</div>
+                        <input type="password" id="updPasswordConfirm" placeholder="ŞİFREYİ ONAYLA">
+                        <button class="btn" style="width: 100%; margin-top: 1.5rem;" onclick="updateProfile()">BİLGİLERİ GÜNCELLE</button>
+                        <p id="profileUpdateMsg" style="margin-top: 1rem; font-size: 0.8rem; font-weight: 950; display: none;"></p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderCanvas(id, assetKey, rotation = 0) {
+            setTimeout(() => {
+                const hc = document.getElementById(id); if (!hc || !assets[assetKey]) return;
+                hc.width = 400; hc.height = 400; const hx = hc.getContext('2d'); hx.clearRect(0, 0, 400, 400);
+                hx.save(); hx.translate(200, 200); hx.rotate(rotation * Math.PI / 180); hx.drawImage(assets[assetKey], -200, -200, 400, 400); hx.restore();
+            }, 100);
+        }
+
+        function switchUpgradeTab(type, el) {
+            if (el) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+            const panel = document.getElementById('new-upgrade-panel');
+            const vwrap = document.getElementById('v-wrap-container');
+
+            if (type === 'kaan') {
+                vwrap.innerHTML = `<div id="v-wrap"><canvas id="hangar-canvas"></canvas></div>`;
+                renderCanvas('hangar-canvas', 'mmu');
+                const speedCost = 2 * Math.pow(2, currentUser.upgrades.speed);
+                const powerCost = 2 * Math.pow(2, currentUser.upgrades.power);
+                const healthCost = 2 * Math.pow(2, currentUser.upgrades.health);
+
+                const armorBonus = currentUser.upgrades.health > 0 ? (0.45 * Math.pow(2, currentUser.upgrades.health - 1)) : 0;
+                const nextArmorBonus = 0.45 * Math.pow(2, currentUser.upgrades.health);
+
+                panel.innerHTML = `
+                    <div class="new-up-card">
+                        <div class="new-up-lvl">SV: ${currentUser.upgrades.power} / 99</div>
+                        <div class="new-up-label">MERMİ GÜCÜ</div>
+                        <div class="new-up-stats">+${(currentUser.upgrades.power * 1).toFixed(0)} DMG</div>
+                        <div class="next-add-val">+1 DMG GELECEK</div>
+                        <div class="new-up-cost">MALİYET: ${powerCost} ₺</div>
+                        <button class="up-action-btn" onclick="buyUpgrade('power', ${powerCost}, this)" ${currentUser.upgrades.power >= 99 ? 'disabled' : ''}>${currentUser.upgrades.power >= 99 ? 'MAX' : 'YÜKSELT'}</button>
+                    </div>
+                    <div class="new-up-card">
+                        <div class="new-up-lvl">SV: ${currentUser.upgrades.speed} / 99</div>
+                        <div class="new-up-label">MERMİ HIZI</div>
+                        <div class="new-up-stats">+${(currentUser.upgrades.speed * 0.8).toFixed(1)} VEL</div>
+                        <div class="next-add-val">+0.8 VEL GELECEK</div>
+                        <div class="new-up-cost">MALİYET: ${speedCost} ₺</div>
+                        <button class="up-action-btn" onclick="buyUpgrade('speed', ${speedCost}, this)" ${currentUser.upgrades.speed >= 99 ? 'disabled' : ''}>${currentUser.upgrades.speed >= 99 ? 'MAX' : 'YÜKSELT'}</button>
+                    </div>
+                    <div class="new-up-card">
+                        <div class="new-up-lvl">SV: ${currentUser.upgrades.health} / 99</div>
+                        <div class="new-up-label">ZIRH GÜCÜ</div>
+                        <div class="new-up-stats">+${armorBonus.toFixed(1)} HP</div>
+                        <div class="next-add-val">+${nextArmorBonus.toFixed(1)} HP GELECEK</div>
+                        <div class="new-up-cost">MALİYET: ${healthCost} ₺</div>
+                        <button class="up-action-btn" onclick="buyUpgrade('health', ${healthCost}, this)" ${currentUser.upgrades.health >= 99 ? 'disabled' : ''}>${currentUser.upgrades.health >= 99 ? 'MAX' : 'YÜKSELT'}</button>
+                    </div>`;
+            } else {
+                vwrap.innerHTML = `
+                    <div class="escort-box ${currentUser.pilotLevel < 8 ? 'locked' : ''} ${currentUser.equipped.tb2 ? 'active' : ''}">
+                        ${currentUser.pilotLevel < 8 ? '<div class="lock-icon">🔒</div>' : ''}
+                        ${currentUser.equipped.tb2 ? '<div class="escort-equipped-tag">KUŞANDI</div>' : ''}
+                        <div class="escort-lvl-tag">SV ${currentUser.escortLevels?.tb2 || 1}</div>
+                        <canvas id="escort-tb2" class="escort-canvas"></canvas>
+                        <div class="escort-name">BAYRAKTAR TB2</div>
+                    </div>
+                    <div class="escort-box ${currentUser.pilotLevel < 16 ? 'locked' : ''} ${currentUser.equipped.kizilelma ? 'active' : ''}">
+                        ${currentUser.pilotLevel < 16 ? '<div class="lock-icon">🔒</div>' : ''}
+                        ${currentUser.equipped.kizilelma ? '<div class="escort-equipped-tag">KUŞANDI</div>' : ''}
+                        <div class="escort-lvl-tag">SV ${currentUser.escortLevels?.kizilelma || 1}</div>
+                        <canvas id="escort-kizi" class="escort-canvas"></canvas>
+                        <div class="escort-name">KIZILELMA</div>
+                    </div>`;
+                renderCanvas('escort-tb2', 'tb2', 90); renderCanvas('escort-kizi', 'kizilelma', 0);
+                panel.innerHTML = `
+                    <div class="new-up-card">
+                        <div class="new-up-label">BAYRAKTAR TB2</div>
+                        <div class="new-up-stats">${currentUser.escorts.tb2 ? 'ENVANTERDE' : 'KİLİTLİ'}</div>
+                        <div class="new-up-cost">${currentUser.escorts.tb2 ? 'SİSTEM HAZIR' : 'FİYAT: 800 ₺'}</div>
+                        <div class="next-add-val" style="color: var(--s); font-weight: bold;">(AÇILIŞ SV: 8)</div>
+                        ${!currentUser.escorts.tb2
+                        ? `<button class="up-action-btn" onclick="buyEscort('tb2', 800, 8, this)">SATIN AL</button>`
+                        : `
+                                <button class="up-action-btn" disabled style="opacity: 0.6; margin-bottom: 8px; background: rgba(255,255,255,0.05); color: var(--p);">SV ${currentUser.escortLevels.tb2} SAHİPSİN</button>
+                                <button class="up-action-btn" style="background:${currentUser.equipped.tb2 ? 'var(--s)' : 'var(--p)'}; margin-bottom: 8px;" onclick="toggleEquip('tb2')">${currentUser.equipped.tb2 ? 'BIRAK' : 'KUŞAN'}</button>
+                                <button class="up-action-btn" onclick="buyEscortUpgrade('tb2')" ${currentUser.escortLevels.tb2 >= 10 ? 'disabled' : ''} style="background: var(--t); color: black;">
+                                    ${currentUser.escortLevels.tb2 >= 10 ? 'MAX SV' : `YÜKSELT SV ${currentUser.escortLevels.tb2 + 1} (${100 * Math.pow(2, currentUser.escortLevels.tb2)} ₺)`}
+                                </button>
+                              `
+                    }
+                    </div>
+                    <div class="new-up-card">
+                        <div class="new-up-label">KIZILELMA</div>
+                        <div class="new-up-stats">${currentUser.escorts.kizilelma ? 'ENVANTERDE' : 'KİLİTLİ'}</div>
+                        <div class="new-up-cost">${currentUser.escorts.kizilelma ? 'SİSTEM HAZIR' : 'FİYAT: 1500 ₺'}</div>
+                        <div class="next-add-val" style="color: var(--s); font-weight: bold;">(AÇILIŞ SV: 16)</div>
+                        ${!currentUser.escorts.kizilelma
+                        ? `<button class="up-action-btn" onclick="buyEscort('kizilelma', 1500, 16, this)">SATIN AL</button>`
+                        : `
+                                <button class="up-action-btn" disabled style="opacity: 0.6; margin-bottom: 8px; background: rgba(255,255,255,0.05); color: var(--p);">SV ${currentUser.escortLevels.kizilelma} SAHİPSİN</button>
+                                <button class="up-action-btn" style="background:${currentUser.equipped.kizilelma ? 'var(--s)' : 'var(--p)'}; margin-bottom: 8px;" onclick="toggleEquip('kizilelma')">${currentUser.equipped.kizilelma ? 'BIRAK' : 'KUŞAN'}</button>
+                                <button class="up-action-btn" onclick="buyEscortUpgrade('kizilelma')" ${currentUser.escortLevels.kizilelma >= 10 ? 'disabled' : ''} style="background: var(--t); color: black;">
+                                    ${currentUser.escortLevels.kizilelma >= 10 ? 'MAX SV' : `YÜKSELT SV ${currentUser.escortLevels.kizilelma + 1} (${200 * Math.pow(2, currentUser.escortLevels.kizilelma)} ₺)`}
+                                </button>
+                              `
+                    }
+                    </div>`;
+            }
+        }
+
+        async function buyUpgrade(type, cost, btn) {
+            if (currentUser.upgrades[type] >= 99) return;
+            if (currentUser.balance < cost) { btn.classList.add('flash-red'); setTimeout(() => btn.classList.remove('flash-red'), 600); return; }
+            currentUser.balance -= cost;
+            currentUser.upgrades[type]++;
+
+            // Anlık UI güncellemesi (Tek tıkta okuması için)
+            showBaseTab('upgrade');
+
+            // Arkaplan kaydı
+            await cloudSync();
+        }
+
+        async function buyEscort(type, cost, reqLvl, btn) {
+            if (currentUser.pilotLevel < reqLvl || currentUser.balance < cost) { btn.classList.add('flash-red'); setTimeout(() => btn.classList.remove('flash-red'), 600); return; }
+            currentUser.balance -= cost;
+            currentUser.escorts[type] = true;
+
+            // Anlık UI güncelleme
+            switchUpgradeTab('escort');
+            document.getElementById('user-balance').innerText = `FON: ${currentUser.balance} ₺`;
+
+            // Arkaplan kaydı
+            await cloudSync();
+        }
+
+        async function buyEscortUpgrade(type) {
+            const lvl = currentUser.escortLevels[type];
+            if (lvl >= 10) return;
+            const base = type === 'tb2' ? 100 : 200;
+            const cost = base * Math.pow(2, lvl);
+            if (currentUser.balance < cost) return;
+            currentUser.balance -= cost;
+            currentUser.escortLevels[type]++;
+
+            // Anlık UI güncelleme
+            switchUpgradeTab('escort');
+
+            await cloudSync();
+        }
+
+        async function toggleEquip(type) {
+            currentUser.equipped[type] = !currentUser.equipped[type];
+
+            // Anlık UI güncelleme
+            switchUpgradeTab('escort');
+
+            await cloudSync();
+        }
+
+        async function startGame() {
+            resize();
+            gameActive = true;
+            menu.style.display = 'none';
+            hud.style.display = 'flex';
+            score = 0;
+            sessionXp = 0;
+            globalLevel = currentUser.savedGameLevel || 1;
+            const armorBonus = currentUser.upgrades.health > 0 ? (0.45 * Math.pow(2, currentUser.upgrades.health - 1)) : 0;
+            maxHealth = 100 + armorBonus; health = maxHealth;
+            player.x = width / 2; player.y = height - 120;
+            enemies.length = 0; bullets.length = 0; enemiesBullets.length = 0;
+
+            // HER GEÇİŞTE BULUTA KAYDET
+            await cloudSync();
+
+            updateHUD();
+            requestAnimationFrame(loop);
+            spawnLoop();
+        }
+        function toggleQuitModal() {
+            if (!gameActive) return;
+            isPaused = !isPaused;
+            quitOverlay.style.display = isPaused ? 'flex' : 'none';
+        }
+        function confirmQuit() {
+            isPaused = false;
+            quitOverlay.style.display = 'none';
+            returnToMenu(); // Reload yapmadan menüye döner, veriler kaydedilmez
+        }
+        // addXp burada artık tanımlanmıyor (yukarıda tekil hali mevcut)
+
+        async function updateProfile() {
+            const newU = document.getElementById('updUsername').value;
+            const newP = document.getElementById('updPassword').value;
+            const confP = document.getElementById('updPasswordConfirm').value;
+            const msg = document.getElementById('profileUpdateMsg');
+
+            if (!newU) { msg.innerText = "KULLANICI ADI BOŞ OLAMAZ!"; msg.style.color = "var(--s)"; msg.style.display = "block"; return; }
+            if (newP && newP !== confP) {
+                msg.innerText = "YENİ ŞİFRELER UYUŞMUYOR!"; msg.style.color = "var(--s)"; msg.style.display = "block"; return;
+            }
+
+            msg.innerText = "GÜNCELLENİYOR..."; msg.style.color = "var(--p)"; msg.style.display = "block";
+
+            // Yerel ve Bulut Güncelleme
+            currentUser.username = newU;
+            if (newP) currentUser.password = newP;
+
+            const users = getLocalUsers();
+            const idx = users.findIndex(u => u.pilotNo === currentUser.pilotNo);
+            if (idx !== -1) {
+                users[idx] = currentUser;
+                await updateBin(users);
+                msg.innerText = "BİLGİLER BAŞARIYLA KAYDEDİLDİ!"; msg.style.color = "var(--t)";
+                if (pilotLabel) pilotLabel.innerText = `${currentUser.username.toUpperCase()}${currentUser.pilotNo}`;
+                setTimeout(() => { if (msg) msg.style.display = "none"; }, 3000);
+            }
+        }
+        const assets = {}; const sources = { mmu: 'assets/mmu_kaan.png', f22: 'assets/f22.png', su57: 'assets/su57.png', b2: 'assets/b2.png', tb2: 'assets/tb2.png', kizilelma: 'assets/kizilelma.png' };
+        function removeWhiteBackground(img) { const tc = document.createElement('canvas'); const tx = tc.getContext('2d'); tc.width = img.width; tc.height = img.height; tx.drawImage(img, 0, 0); const id = tx.getImageData(0, 0, tc.width, tc.height); const d = id.data; for (let i = 0; i < d.length; i += 4) { if (d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200) d[i + 3] = 0; } tx.putImageData(id, 0, 0); return tc; }
+        Object.keys(sources).forEach(k => { const img = new Image(); img.src = sources[k]; img.onload = () => { assets[k] = removeWhiteBackground(img); if (!gameActive && k === 'mmu') renderCanvas('hangar-canvas', 'mmu'); }; });
+        const keys = {}; window.addEventListener('keydown', e => { if (e.code === 'Escape') toggleQuitModal(); keys[e.code] = true; }); window.addEventListener('keyup', e => keys[e.code] = false);
+
+        // MOBİL DOKUNMATİK KONTROLLER (Hassas Sürükleme ve Görünürlük Payı)
+        let touchOffsetX = 0, touchOffsetY = 0;
+        let isTouching = false;
+
+        canvas.addEventListener('touchstart', e => {
+            if (!gameActive || isPaused) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const tx = touch.clientX - rect.left;
+            const ty = touch.clientY - rect.top;
+
+            // Uçağı "tutup" çekme hissi için:
+            // Eğer uçağın yakınına dokunulursa offseti koru, uzağa dokunulursa uçağı parmağa yaklaştır ama altında kalmasın
+            const dist = Math.hypot(tx - player.x, ty - player.y);
+
+            if (dist < 100) {
+                // Uçağın üzerindeyiz, tam offseti al
+                touchOffsetX = tx - player.x;
+                touchOffsetY = ty - player.y;
+            } else {
+                // Uzaktan dokunma, uçağı aniden ışınlamadan yumuşak geçiş için offseti sıfırla (parmak uçağın merkezine geçer)
+                // Ama parmağın uçağı kapatmaması için Y offsetine bir pay ekliyoruz
+                touchOffsetX = 0;
+                touchOffsetY = isMob() ? 60 : 80; // parmak uçağın biraz altında kalsın
+                player.x = tx;
+                player.y = ty - touchOffsetY;
+
+                // İlk dokunuşta sınır kontrolü (Yukarı zıplamayı önler)
+                if (player.y < height * 0.4) player.y = height * 0.4;
+            }
+            isTouching = true;
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', e => {
+            if (!gameActive || isPaused || !isTouching) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const tx = touch.clientX - rect.left;
+            const ty = touch.clientY - rect.top;
+
+            player.x = tx - touchOffsetX;
+            player.y = ty - touchOffsetY;
+
+            // Sınır Kontrolü (Ekran dışına taşmasın ve %40'ın üzerine çıkmasın)
+            if (player.x < 50) player.x = 50;
+            if (player.x > width - 50) player.x = width - 50;
+            if (player.y < height * 0.4) player.y = height * 0.4; // %40 Sınırı (Yukarıya gitmesini engelle)
+            if (player.y > height - 80) player.y = height - 80;
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', () => { isTouching = false; });
+        canvas.addEventListener('touchcancel', () => { isTouching = false; });
+
+        class Bullet {
+            constructor(x, y, e = false, type = 'normal', power = 0) {
+                this.x = x; this.y = y; this.e = e; this.z = e ? 6 : 5;
+                this.type = type; // 'normal', 'heal', 'homing'
+                const speedBonus = currentUser ? (currentUser.upgrades.speed * 0.8) : 0;
+                this.s = e ? 2.25 : -(8.5 + speedBonus);
+                this.p = power || (e ? 1 : (1 + (currentUser ? currentUser.upgrades.power : 0)));
+                this.target = null;
+            }
+            update() {
+                if (this.type === 'homing' && enemies.length > 0) {
+                    if (!this.target || !enemies.includes(this.target)) {
+                        let minDist = Infinity;
+                        enemies.forEach(en => {
+                            if (en.y > 0) { // Sadece ekrandaki düşmanları hedefle
+                                let d = Math.hypot(en.x - this.x, en.y - this.y);
+                                if (d < minDist) { minDist = d; this.target = en; }
+                            }
+                        });
+                    }
+                    if (this.target) {
+                        let dx = this.target.x - this.x;
+                        let dy = this.target.y - this.y;
+                        let dist = Math.hypot(dx, dy);
+                        this.x += (dx / dist) * 12;
+                        this.y += (dy / dist) * 12;
+                    } else { this.y += this.s; }
+                } else if (this.type === 'heal') {
+                    let dx = player.x - this.x;
+                    let dy = player.y - this.y;
+                    let dist = Math.hypot(dx, dy);
+                    this.x += (dx / dist) * 10;
+                    this.y += (dy / dist) * 10;
+                } else {
+                    this.y += this.s;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.beginPath();
+                let color = this.e ? '#ef4444' : '#38bdf8';
+                if (this.type === 'heal') color = '#22c55e';
+                else if (this.type === 'homing') color = '#f97316';
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = this.z;
+                ctx.lineCap = 'round';
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = color;
+
+                // Merminin gidiş yönüne göre bir kuyruk oluştur (kayar efekt)
+                let length = 25; // Mermi uzunluğu
+                let angle = Math.atan2(this.y + (this.s || 0) - this.y, this.x + (this.vx || 0) - this.x);
+                if (this.type === 'normal') {
+                    // Düz mermiler sadece yukarı/aşağı uzar
+                    ctx.moveTo(this.x, this.y);
+                    ctx.lineTo(this.x, this.y + (this.e ? -length : length));
+                } else {
+                    // Güdümlü mermiler gidiş yönüne göre açısal uzar (geçmiş hız vektörü kullanımı simülasyonu)
+                    // Hız yönünü basitçe tahmin ediyoruz:
+                    ctx.moveTo(this.x, this.y);
+                    ctx.lineTo(this.x, this.y - (this.s > 0 ? length : -length));
+                }
+
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+        class Spark { constructor(x, y, c) { this.x = x; this.y = y; this.c = c; this.vx = (Math.random() - 1) * 10; this.vy = (Math.random() - 1) * 10; this.o = 1; } update() { this.x += this.vx; this.y += this.vy; this.o -= 0.04; } draw() { ctx.globalAlpha = this.o; ctx.fillStyle = this.c; ctx.fillRect(this.x, this.y, 4, 4); ctx.globalAlpha = 1; } }
+        class Cloud { constructor() { this.reset(); this.y = Math.random() * height; } reset() { this.x = Math.random() * width; this.y = -400; this.s = Math.random() * 0.8 + 0.4; this.o = Math.random() * 0.12 + 0.05; this.b = []; const c = Math.floor(Math.random() * 6) + 5; for (let i = 0; i < c; i++) this.b.push({ ox: (Math.random() - 0.5) * 180, oy: (Math.random() - 0.5) * 100, r: Math.random() * 80 + 60 }); } update() { this.y += this.s; if (this.y > height + 400) this.reset(); } draw() { ctx.save(); ctx.fillStyle = `rgba(255,255,255,${this.o})`; ctx.filter = 'blur(45px)'; ctx.beginPath(); this.b.forEach(b => { ctx.moveTo(this.x + b.ox, this.y + b.oy); ctx.arc(this.x + b.ox, this.y + b.oy, b.r, 0, Math.PI * 2); }); ctx.fill(); ctx.restore(); } }
+        class Enemy {
+            constructor() {
+                const lvlScale = 1 + (globalLevel - 1) * 0.12;
+                const isMob = width < 768;
+                const ts = [
+                    { key: 'f22', spd: 0.5, hp: 3 * lvlScale, freq: 1000, pay: 2, xp: 4, w: isMob ? 80 : 140, h: isMob ? 80 : 140, dmg: 5.6 * lvlScale },
+                    { key: 'su57', spd: 0.7, hp: 3 * lvlScale, freq: 800, pay: 2, xp: 4, w: isMob ? 80 : 140, h: isMob ? 80 : 140, dmg: 7 * lvlScale },
+                    { key: 'b2', spd: 0.4, hp: 7 * lvlScale, freq: 2500, pay: 5, xp: 6, w: isMob ? 150 : 280, h: isMob ? 120 : 220, dmg: 14 * lvlScale }
+                ];
+                const r = Math.random();
+                const t = r < 0.4 ? ts[0] : (r < 0.8 ? ts[1] : ts[2]);
+                this.t = t;
+                this.w = t.w; this.h = t.h;
+                this.img = assets[t.key];
+                this.x = Math.random() * (width - this.w) + this.w / 2;
+                this.y = -50 - Math.random() * 200; // Rastgele yüksekliklerle beraber çakışmayı önler
+                this.lf = Date.now(); this.bc = 0; this.hp = t.hp;
+            }
+            update() {
+                // Diğer düşmanlarla çakışmayı önle (Separation)
+                enemies.forEach(other => {
+                    if (other === this) return;
+                    const dx = this.x - other.x;
+                    const dy = this.y - other.y;
+                    const dist = Math.hypot(dx, dy);
+                    const minDist = (this.w + other.w) * 0.4;
+                    if (dist < minDist) {
+                        const force = (minDist - dist) / dist * 0.03;
+                        this.x += dx * force;
+                        this.y += dy * force;
+                    }
+                });
+                this.y += this.t.spd;
+                if (this.y > 0 && this.y < player.y) {
+                    if (Date.now() - this.lf > this.t.freq) {
+                        enemiesBullets.push(new Bullet(this.x, this.y + 70, true, 'normal', this.t.dmg));
+                        this.lf = Date.now();
+                    }
+                }
+            }
+            draw() {
+                ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(Math.PI);
+                ctx.globalAlpha = 1;
+                if (this.img) ctx.drawImage(this.img, -this.w / 2, -this.h / 2, this.w, this.h);
+                ctx.restore();
+                if (this.hp > 0) {
+                    ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(this.x - 35, this.y - this.h / 2 - 15, 70, 5);
+                    ctx.fillStyle = "var(--p)"; ctx.fillRect(this.x - 35, this.y - this.h / 2 - 15, 70 * (this.hp / this.t.hp), 5);
+                }
+            }
+        }
+        const player = { x: width / 2, y: height - 120, lf: 0, w: 150, h: 150, fireRate: 340, tb2lf: 0, kizilf: 0 };
+        const bullets = []; const enemiesBullets = []; const enemies = []; const sparks = []; const clouds = Array.from({ length: 12 }, () => new Cloud());
+        function triggerDamage(dmg = 11.2) { health -= dmg; shake = 32; overlay.classList.add('damage-flash'); setTimeout(() => overlay.classList.remove('damage-flash'), 90); updateHUD(); if (health <= 0) endGame(); }
+        function triggerHeal(amt) { health = Math.min(maxHealth, health + amt); updateHUD(); }
+        function updateHUD() {
+            const sc = document.getElementById('scoreVal');
+            const ssc = document.getElementById('sessionScoreVal');
+            const srv = document.getElementById('sessionRewardVal');
+            const glv = document.getElementById('gameLevelVal');
+            const hv = document.getElementById('healthVal');
+            const hf = document.getElementById('healthFill');
+            const limit = getLevelLimit(globalLevel);
+
+            if (sc) sc.innerText = currentUser.balance.toString() + ' ₺';
+            if (srv) srv.innerText = score.toString() + ' ₺';
+            if (ssc) ssc.innerText = score.toString() + " / " + limit;
+            if (glv) glv.innerText = "LEVEL " + globalLevel;
+            if (hv) hv.innerText = Math.max(0, Math.round((health / maxHealth) * 100)) + '%';
+            if (hf) hf.style.width = Math.max(0, (health / maxHealth) * 100) + '%';
+
+            if (score >= limit && gameActive) {
+                gameActive = false; // Çift tetiklemeyi anında engelle
+                winLevel();
+            }
+        }
+
+        async function winLevel() {
+            // UI'ı her şeyden önce göster (Hız için)
+            const reward = score * 2;
+            document.getElementById('levelRewardVal').innerText = reward + " ₺";
+            document.getElementById('levelWin').style.display = 'flex';
+
+            gameActive = false;
+            currentUser.balance += reward;
+
+            // MAÇI KAZANDIĞI İÇİN BİR SONRAKİ SEVİYEYE GEÇİR
+            globalLevel++;
+            currentUser.savedGameLevel = globalLevel;
+
+            // XP EKLEME (Operasyondaki XP'leri pilot profiline işle)
+            if (sessionXp > 0) {
+                addXp(sessionXp);
+                sessionXp = 0; // Seans XP'sini sıfırla ki bir sonraki elde tekrar sayılmasın
+            }
+
+            // Yerel ve bulut kaydını arka planda yap
+            await cloudSync();
+        }
+
+        async function nextLevel() {
+            globalLevel++;
+            currentUser.savedGameLevel = globalLevel;
+
+            // HER GEÇİŞTE BULUTA KAYDET
+            await cloudSync();
+
+            document.getElementById('levelWin').style.display = 'none';
+            score = 0;
+            health = maxHealth;
+            player.x = width / 2;
+            player.y = height - 120;
+            enemies.length = 0;
+            enemiesBullets.length = 0;
+            gameActive = true;
+            updateHUD();
+            requestAnimationFrame(loop);
+            spawnLoop();
+        }
+        async function endGame() {
+            gameActive = false;
+            gameOver.style.display = 'flex';
+            document.getElementById('finalScore').innerText = score + ' ₺';
+            currentUser.balance += score;
+            currentUser.savedGameLevel = globalLevel;
+            addXp(sessionXp);
+            await cloudSync();
+        }
+
+        function returnToMenu() {
+            gameActive = false;
+            hud.style.display = 'none';
+            gameOver.style.display = 'none';
+            document.getElementById('levelWin').style.display = 'none';
+            menu.style.display = 'flex';
+
+            // MENÜYE DÖNERKEN EN GÜNCEL LEVELI YÜKLE
+            globalLevel = currentUser.savedGameLevel || 1;
+
+            score = 0;
+            health = 100;
+            enemies.length = 0;
+            bullets.length = 0;
+            enemiesBullets.length = 0;
+            showBaseTab('home'); // UI'ı yeni level ile anlık yenilemek için
+        }
+        function spawnLoop() {
+            if (!gameActive || isPaused) { setTimeout(spawnLoop, 100); return; }
+
+            // DÜŞMAN POPÜLASYONU YUMUŞATILDI (EKRAN DOLUP DONMASIN DİYE)
+            const isMob = width < 768;
+            const maxEnemies = isMob ? 6 : 12; // Mobilde daha az PC'de daha çok
+            const enemyCount = Math.min(maxEnemies, 1 + Math.floor(globalLevel / 2.5));
+            const spawnInterval = Math.max(isMob ? 1800 : 1200, 5000 - (globalLevel - 1) * 300);
+
+            if (enemies.length < 20) { // Toplam düşman limiti (Performans için)
+                for (let i = 0; i < enemyCount; i++) enemies.push(new Enemy());
+            }
+            setTimeout(spawnLoop, spawnInterval);
+        }
+        function loop() {
+            if (!gameActive) return; if (isPaused) { requestAnimationFrame(loop); return; } let sx = 0, sy = 0; if (shake > 0) { sx = (Math.random() - 0.5) * shake; sy = (Math.random() - 0.5) * shake; shake *= 0.94; } ctx.setTransform(1, 0, 0, 1, sx, sy); ctx.clearRect(-200, -200, width + 400, height + 400); clouds.forEach(c => { c.update(); c.draw(); });
+
+            // Ana Atış
+            if (Date.now() - player.lf > player.fireRate) { bullets.push(new Bullet(player.x - 55, player.y - 45)); bullets.push(new Bullet(player.x + 55, player.y - 45)); player.lf = Date.now(); }
+
+            // Eskort Otomatik Ateşleme
+            if (currentUser.equipped.kizilelma) {
+                let kLvl = currentUser.escortLevels.kizilelma;
+                let cooldown = Math.max(1000, 4000 - (kLvl - 1) * 400);
+                if (Date.now() - player.kizilf > cooldown) {
+                    bullets.push(new Bullet(player.x + player.w * 0.5, player.y + 20, false, 'homing', 0.8 + (kLvl - 1) * 0.8));
+                    player.kizilf = Date.now();
+                }
+            }
+            if (currentUser.equipped.tb2) {
+                let tLvl = currentUser.escortLevels.tb2;
+                let cooldown = Math.max(1000, 4000 - (tLvl - 1) * 400);
+                if (Date.now() - player.tb2lf > cooldown) {
+                    bullets.push(new Bullet(player.x - player.w * 0.5, player.y + 20, false, 'heal', 0.8 + (tLvl - 1) * 0.8));
+                    player.tb2lf = Date.now();
+                }
+            }
+
+            const isMob = width < 768;
+            const ms = isMob ? 11 : 19;
+            player.w = isMob ? 80 : 150;
+            player.h = isMob ? 80 : 150;
+
+            // Klavye Kontrolleri (Sadece tuşa basılıyorsa dokunmatiği ezmez)
+            if (keys['ArrowLeft'] && player.x > 50) player.x -= ms;
+            if (keys['ArrowRight'] && player.x < width - 50) player.x += ms;
+            if (keys['ArrowUp'] && player.y > height * 0.4) player.y -= ms;
+            if (keys['ArrowDown'] && player.y < height - 50) player.y += ms;
+
+            ctx.globalAlpha = 1;
+            if (assets.mmu) {
+                if (isTouching) {
+                    ctx.save();
+                    ctx.shadowBlur = 30;
+                    ctx.shadowColor = "var(--p)";
+                    ctx.drawImage(assets.mmu, player.x - player.w / 2, player.y - player.h / 2, player.w, player.h);
+                    ctx.restore();
+                } else {
+                    ctx.drawImage(assets.mmu, player.x - player.w / 2, player.y - player.h / 2, player.w, player.h);
+                }
+            }
+
+            // Eskort Render
+            if (currentUser.equipped && currentUser.equipped.tb2 && assets.tb2) {
+                const size = player.w * 0.4;
+                ctx.save();
+                ctx.translate(player.x - player.w * 0.7, player.y + 20);
+                ctx.rotate(Math.PI / 2);
+                ctx.drawImage(assets.tb2, -size / 2, -size / 2, size, size);
+                ctx.restore();
+            }
+            if (currentUser.equipped && currentUser.equipped.kizilelma && assets.kizilelma) {
+                const size = player.w * 0.4;
+                ctx.drawImage(assets.kizilelma, player.x + player.w * 0.4, player.y + 20, size, size);
+            }
+
+            bullets.forEach((b, i) => {
+                b.update();
+                b.draw();
+                if (b.y < -150 || b.y > height + 150) bullets.splice(i, 1);
+                if (b.type === 'heal' && Math.hypot(b.x - player.x, b.y - player.y) < 60) {
+                    triggerHeal(b.p);
+                    bullets.splice(i, 1);
+                }
+            });
+            // Mermi Çarpışma Kontrolü (Sadece Gövde ve Kafa - Kanatlar Geçirgen)
+            enemiesBullets.forEach((b, i) => {
+                b.update(); b.draw();
+                if (b.y > height + 150) enemiesBullets.splice(i, 1);
+                // 35px = Sadece Gövde Mesafesi
+                if (Math.hypot(b.x - player.x, b.y - player.y) < 35) { enemiesBullets.splice(i, 1); triggerDamage(8); }
+            });
+
+            // Düşman Uçağı Çarpışma Kontrolü (Sadece Ana Uçak)
+            enemies.forEach((e, i) => {
+                e.update(); e.draw();
+                if (e.y > height + 400) enemies.splice(i, 1);
+                if (e.y > 0 && Math.hypot(e.x - player.x, e.y - player.y) < (e.t.key === 'b2' ? 140 : 90)) { triggerDamage(20); enemies.splice(i, 1); }
+                bullets.forEach((b, bi) => {
+                    // Düşmanın ekrana en az 20px girmesi şartı (Gövdenin görünür olması)
+                    if (e.y > 20 && Math.hypot(e.x - b.x, e.y - b.y) < (e.t.key === 'b2' ? 120 : 75)) {
+                        e.hp -= b.p; bullets.splice(bi, 1);
+                        for (let j = 0; j < 10; j++) sparks.push(new Spark(b.x, b.y, "var(--p)"));
+                        if (e.hp <= 0) { score += e.t.pay; sessionXp += e.t.xp; enemies.splice(i, 1); updateHUD(); }
+                    }
+                });
+            });
+
+            sparks.forEach((p, i) => { if (p.o <= 0) sparks.splice(i, 1); else { p.update(); p.draw(); } });
+            requestAnimationFrame(loop);
+        }
+    </script>
+</body>
+
+</html>
